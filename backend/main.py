@@ -1,7 +1,7 @@
 
 from fastapi import FastAPI, UploadFile, File, HTTPException
 
-from backend.ai_assistant import get_ai_response
+
 from backend.database import supabase
 from backend.rag import process_pdf
 from backend.guardrails_config import validate_question, validate_response
@@ -35,6 +35,7 @@ async def upload_pdf(file: UploadFile = File(...)):
 @app.post("/ai_assistant")
 async def ai_assistant(user_data: dict):
 
+    from backend.ai_assistant import get_ai_response
     user_question = user_data["question"]
     user_email = user_data["user_email"]
 
