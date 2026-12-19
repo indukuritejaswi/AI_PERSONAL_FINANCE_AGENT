@@ -6,8 +6,10 @@ from backend.database import supabase
 from backend.rag import process_pdf
 from backend.guardrails_config import validate_question, validate_response
 from prometheus_fastapi_instrumentator import Instrumentator
+from backend.rag import check_memory
 
 app = FastAPI()
+check_memory("FastAPI startup")
 
 Instrumentator().instrument(app).expose(app)
 

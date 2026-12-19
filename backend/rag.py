@@ -2,6 +2,16 @@
 import pymupdf
 import faiss
 
+import os
+import psutil
+
+def check_memory(stage):
+    process = psutil.Process(os.getpid())
+    memory_mb = process.memory_info().rss / (1024 * 1024)
+
+    print(f"MEMORY - {stage}: {memory_mb:.2f} MB", flush=True)
+
+
 model = None
 chunks = []
 index = None
@@ -11,8 +21,16 @@ def get_model():
     global model
 
     if model is None:
+        check_memory("Before model loading")
+
         from sentence_transformers import SentenceTransformer
-        model = SentenceTransformer("sentence-transformers/paraphrase-MiniLM-L3-v2",device="cpu")
+
+        model = SentenceTransformer(
+            "sentence-transformers/paraphrase-MiniLM-L3-v2",
+            device="cpu"
+        )
+
+        check_memory("After model loading")
 
     return model
 
@@ -60,24 +78,28 @@ def create_faiss_index(embeddings):
     new_index.add(embeddings)
 
     return new_index
+
 def process_pdf(pdf_content):
     global chunks, index
 
-    import gc
+    check_memory("Before PDF extraction")
 
     extracted_text = extract_pdf_text(pdf_content)
+    check_memory("After PDF extraction")
 
     chunks = split_text(extracted_text)
+    check_memory("After text chunking")
 
     del extracted_text
-    gc.collect()
 
     embeddings = create_embeddings(chunks)
+    check_memory("After embedding generation")
 
     index = create_faiss_index(embeddings)
 
     del embeddings
-    gc.collect()
+
+    check_memory("After FAISS indexing")
 
     return len(chunks)
 
