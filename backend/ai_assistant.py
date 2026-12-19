@@ -1,4 +1,4 @@
-
+import os
 import sys
 from pathlib import Path
 from dotenv import load_dotenv
@@ -27,7 +27,11 @@ async def get_ai_response(user_question, user_email):
             "finance": {
                 "command": sys.executable,
                 "args": ["-m", "backend.mcp_server"],
-                "cwd": str(project_root)
+                "cwd": str(project_root),
+                "env": {
+                    "SUPABASE_URL": os.environ["SUPABASE_URL"],
+                    "SUPABASE_PUBLISHABLE_KEY": os.environ["SUPABASE_PUBLISHABLE_KEY"]
+                }
             }
         }
     }
