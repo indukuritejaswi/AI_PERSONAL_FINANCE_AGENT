@@ -12,7 +12,7 @@ def get_model():
 
     if model is None:
         from sentence_transformers import SentenceTransformer
-        model = SentenceTransformer("all-MiniLM-L6-v2", device="cpu")
+        model = SentenceTransformer("sentence-transformers/paraphrase-MiniLM-L3-v2",device="cpu")
 
     return model
 
@@ -46,9 +46,12 @@ def split_text(text):
 
 
 def create_embeddings(text_chunks):
-    embeddings = get_model().encode(text_chunks)
+    embeddings = get_model().encode(
+        text_chunks,
+        batch_size=4,
+        show_progress_bar=False
+    )
     return embeddings
-
 
 def create_faiss_index(embeddings):
     dimension = embeddings.shape[1]
