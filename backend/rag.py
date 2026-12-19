@@ -18,16 +18,13 @@ def get_model():
 
 
 def extract_pdf_text(pdf_content):
-    document = pymupdf.open(stream=pdf_content, filetype="pdf")
+    with pymupdf.open(stream=pdf_content, filetype="pdf") as document:
+        pages = []
 
-    text = ""
+        for page in document:
+            pages.append(page.get_text())
 
-    for page in document:
-        text += page.get_text()
-
-    document.close()
-
-    return text
+    return "\n".join(pages)
 
 
 def split_text(text):
@@ -44,38 +41,45 @@ def split_text(text):
 
     return chunks
 
-
 def create_embeddings(text_chunks):
     embeddings = get_model().encode(
         text_chunks,
-        batch_size=4,
-        show_progress_bar=False
+        batch_size=1,
+        show_progress_bar=False,
+        convert_to_numpy=True
     )
     return embeddings
 
 def create_faiss_index(embeddings):
+    embeddings = embeddings.astype("float32")
+
     dimension = embeddings.shape[1]
 
-    index = faiss.IndexFlatL2(dimension)
+    new_index = faiss.IndexFlatL2(dimension)
 
-    index.add(embeddings)
+    new_index.add(embeddings)
 
-    return index
-
-
+    return new_index
 def process_pdf(pdf_content):
     global chunks, index
+
+    import gc
 
     extracted_text = extract_pdf_text(pdf_content)
 
     chunks = split_text(extracted_text)
 
+    del extracted_text
+    gc.collect()
+
     embeddings = create_embeddings(chunks)
 
     index = create_faiss_index(embeddings)
 
-    return len(chunks)
+    del embeddings
+    gc.collect()
 
+    return len(chunks)
 
 def search_similar_chunks(question):
     if index is None:

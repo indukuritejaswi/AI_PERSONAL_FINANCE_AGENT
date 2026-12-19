@@ -15,6 +15,12 @@ Instrumentator().instrument(app).expose(app)
 async def upload_pdf(file: UploadFile = File(...)):
     pdf_content = await file.read()
 
+    if len(pdf_content) > 10 * 1024 * 1024:
+        raise HTTPException(
+            status_code=413,
+            detail="PDF size must be less than 10 MB"
+        )
+
     total_chunks = process_pdf(pdf_content)
 
     return {
@@ -22,7 +28,6 @@ async def upload_pdf(file: UploadFile = File(...)):
         "filename": file.filename,
         "total_chunks": total_chunks
     }
-
 
 
 @app.post("/ai_assistant")
