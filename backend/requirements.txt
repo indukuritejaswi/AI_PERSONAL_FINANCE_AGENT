@@ -10,8 +10,8 @@ langchain-groq
 langgraph
 fastmcp
 pymupdf
-sentence-transformers
-faiss-cpu
+rank-bm25
 langsmith
 prometheus-fastapi-instrumentator
 psutil
+rank-bm25

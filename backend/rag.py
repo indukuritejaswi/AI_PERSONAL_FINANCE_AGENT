@@ -1,9 +1,10 @@
 
 import pymupdf
-import faiss
-
 import os
 import psutil
+
+from rank_bm25 import BM25Okapi
+
 
 def check_memory(stage):
     process = psutil.Process(os.getpid())
@@ -12,27 +13,8 @@ def check_memory(stage):
     print(f"MEMORY - {stage}: {memory_mb:.2f} MB", flush=True)
 
 
-model = None
 chunks = []
-index = None
-
-
-def get_model():
-    global model
-
-    if model is None:
-        check_memory("Before model loading")
-
-        from sentence_transformers import SentenceTransformer
-
-        model = SentenceTransformer(
-            "sentence-transformers/paraphrase-MiniLM-L3-v2",
-            device="cpu"
-        )
-
-        check_memory("After model loading")
-
-    return model
+bm25 = None
 
 
 def extract_pdf_text(pdf_content):
@@ -46,7 +28,7 @@ def extract_pdf_text(pdf_content):
 
 
 def split_text(text):
-    chunks = []
+    text_chunks = []
 
     chunk_size = 500
     overlap = 50
@@ -54,67 +36,57 @@ def split_text(text):
 
     while start < len(text):
         chunk = text[start:start + chunk_size]
-        chunks.append(chunk)
+        text_chunks.append(chunk)
         start += chunk_size - overlap
 
-    return chunks
+    return text_chunks
 
-def create_embeddings(text_chunks):
-    embeddings = get_model().encode(
-        text_chunks,
-        batch_size=1,
-        show_progress_bar=False,
-        convert_to_numpy=True
-    )
-    return embeddings
 
-def create_faiss_index(embeddings):
-    embeddings = embeddings.astype("float32")
+def create_bm25_index(text_chunks):
+    tokenized_chunks = [
+        chunk.lower().split()
+        for chunk in text_chunks
+    ]
 
-    dimension = embeddings.shape[1]
+    return BM25Okapi(tokenized_chunks)
 
-    new_index = faiss.IndexFlatL2(dimension)
-
-    new_index.add(embeddings)
-
-    return new_index
 
 def process_pdf(pdf_content):
-    global chunks, index
+    global chunks, bm25
 
     check_memory("Before PDF extraction")
 
     extracted_text = extract_pdf_text(pdf_content)
+
     check_memory("After PDF extraction")
 
     chunks = split_text(extracted_text)
+
     check_memory("After text chunking")
 
     del extracted_text
 
-    embeddings = create_embeddings(chunks)
-    check_memory("After embedding generation")
+    bm25 = create_bm25_index(chunks)
 
-    index = create_faiss_index(embeddings)
-
-    del embeddings
-
-    check_memory("After FAISS indexing")
+    check_memory("After BM25 indexing")
 
     return len(chunks)
 
+
 def search_similar_chunks(question):
-    if index is None:
+    if bm25 is None:
         return []
 
-    query_embedding = get_model().encode([question])
+    tokenized_question = question.lower().split()
 
-    distances, indices = index.search(query_embedding, 3)
+    scores = bm25.get_scores(tokenized_question)
+
+    top_indices = scores.argsort()[::-1][:3]
 
     results = []
 
-    for i in indices[0]:
-        if i != -1:
+    for i in top_indices:
+        if scores[i] > 0:
             results.append(chunks[i])
 
     return results
