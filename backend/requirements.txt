@@ -8,13 +8,9 @@ groq
 langchain
 langchain-groq
 langgraph
-
 fastmcp
 pymupdf
 sentence-transformers
 faiss-cpu
-guardrails-ai
-guardrails-ai-toxic-language
-guardrails-ai-detect-pii
 langsmith
 prometheus-fastapi-instrumentator

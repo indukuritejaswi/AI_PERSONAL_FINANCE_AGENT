@@ -1,24 +1,4 @@
-from guardrails import Guard
-from guardrails import Guard, OnFailAction
-from guardrails_ai.toxic_language import ToxicLanguage
-from guardrails_ai.detect_pii import DetectPII
 
-input_guard = Guard()
-
-output_guard = Guard().use(
-    ToxicLanguage(
-        threshold=0.5,
-        validation_method="sentence",
-        on_fail=OnFailAction.EXCEPTION
-    )
-)
-
-pii_guard = Guard().use(
-    DetectPII(
-        pii_entities=["EMAIL_ADDRESS", "PHONE_NUMBER"],
-        on_fail=OnFailAction.EXCEPTION
-    )
-)
 def validate_question(question):
 
     if question.strip() == "":
@@ -38,6 +18,7 @@ def validate_question(question):
 
     return True
 
+
 def validate_harmful_question(question):
 
     harmful_words = ["hack", "steal", "attack", "malware"]
@@ -47,6 +28,7 @@ def validate_harmful_question(question):
             return False
 
     return True
+
 
 def validate_relevant_question(question):
 
@@ -65,6 +47,7 @@ def validate_relevant_question(question):
 
     return False
 
+
 def validate_prompt_injection(question):
 
     blocked_phrases = [
@@ -78,6 +61,7 @@ def validate_prompt_injection(question):
             return False
 
     return True
+
 
 def validate_response(response):
 
@@ -116,12 +100,5 @@ def validate_response(response):
     for phrase in error_phrases:
         if phrase in response.lower():
             return False
-
-    try:
-        output_guard.validate(response)
-        pii_guard.validate(response)
-        
-    except Exception:
-        return False
 
     return True

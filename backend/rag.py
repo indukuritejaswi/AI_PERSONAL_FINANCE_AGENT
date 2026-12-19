@@ -1,13 +1,20 @@
 
 import pymupdf
-from sentence_transformers import SentenceTransformer
 import faiss
 
-
-model = SentenceTransformer("all-MiniLM-L6-v2")
-
+model = None
 chunks = []
 index = None
+
+
+def get_model():
+    global model
+
+    if model is None:
+        from sentence_transformers import SentenceTransformer
+        model = SentenceTransformer("all-MiniLM-L6-v2", device="cpu")
+
+    return model
 
 
 def extract_pdf_text(pdf_content):
@@ -39,7 +46,7 @@ def split_text(text):
 
 
 def create_embeddings(text_chunks):
-    embeddings = model.encode(text_chunks)
+    embeddings = get_model().encode(text_chunks)
     return embeddings
 
 
@@ -71,7 +78,7 @@ def search_similar_chunks(question):
     if index is None:
         return []
 
-    query_embedding = model.encode([question])
+    query_embedding = get_model().encode([question])
 
     distances, indices = index.search(query_embedding, 3)
 

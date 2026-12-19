@@ -7,7 +7,6 @@ from langchain.mcp import MCPAdapter
 from langgraph.graph import StateGraph, START, MessagesState
 from langgraph.prebuilt import ToolNode, tools_condition
 from backend.rag import search_similar_chunks
-from backend.guardrails_config import validate_question, validate_response
 from langsmith import traceable
 
 load_dotenv()
@@ -16,6 +15,7 @@ llm = ChatGroq(
     model="openai/gpt-oss-120b",
     temperature=0
 )
+
 
 @traceable
 async def get_ai_response(user_question, user_email):
@@ -40,8 +40,8 @@ async def get_ai_response(user_question, user_email):
 
         graph_builder = StateGraph(MessagesState)
 
-        def agent_node(state):
-            response = llm_with_tools.invoke(state["messages"])
+        async def agent_node(state):
+            response = await llm_with_tools.ainvoke(state["messages"])
             return {"messages": [response]}
 
         graph_builder.add_node("agent", agent_node)
@@ -91,8 +91,6 @@ async def get_ai_response(user_question, user_email):
                 Never reveal another user's financial information.
 
                 Do not promise guaranteed investment returns.
-
-                Answer the user's exact question.
 
                 Keep responses relevant, clear and understandable.
                 """
