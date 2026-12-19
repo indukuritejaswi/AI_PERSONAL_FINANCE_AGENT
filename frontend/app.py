@@ -36,7 +36,7 @@ def login_page():
             }
 
             response = requests.post(
-                "http://backend:8000/login",
+                "https://ai-personal-finance-agent-1600.onrender.com/login",
                 json=payload
             )
 
@@ -90,7 +90,7 @@ def login_page():
                 }
 
                 response = requests.post(
-                    "http://backend:8000/registration",
+                    "https://ai-personal-finance-agent-1600.onrender.com/registration",
                     json=payload
                 )
 

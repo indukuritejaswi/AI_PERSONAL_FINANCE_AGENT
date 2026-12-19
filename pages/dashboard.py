@@ -44,25 +44,25 @@ if filter_type == "Monthly":
 
 # Fetch Income
 income_res = requests.get(
-    f"http://backend:8000/GetIncome/{st.session_state['email']}"
+    f"https://ai-personal-finance-agent-1600.onrender.com/GetIncome/{st.session_state['email']}"
 )
 income_data = income_res.json()
 
 # Fetch Expenses
 expense_res = requests.get(
-    f"http://backend:8000/GetExpense/{st.session_state['email']}"
+    f"https://ai-personal-finance-agent-1600.onrender.com/GetExpense/{st.session_state['email']}"
 )
 expense_data = expense_res.json()
 
 # Fetch Savings
 savings_res = requests.get(
-    f"http://backend:8000/GetSavings/{st.session_state['email']}"
+    f"https://ai-personal-finance-agent-1600.onrender.com/GetSavings/{st.session_state['email']}"
 )
 savings_data = savings_res.json()
 
 # Fetch Budgets
 budget_res = requests.get(
-    f"http://backend:8000/GetBudget/{st.session_state['email']}"
+    f"https://ai-personal-finance-agent-1600.onrender.com/GetBudget/{st.session_state['email']}"
 )
 budget_data = budget_res.json()
 

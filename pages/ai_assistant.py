@@ -24,7 +24,7 @@ if uploaded_pdf is not None:
 
         try:
             response = requests.post(
-                "http://backend:8000/upload_pdf",
+                "https://ai-personal-finance-agent-1600.onrender.com/upload_pdf",
                 files={
                     "file": (
                         uploaded_pdf.name,
@@ -75,7 +75,7 @@ if user_question:
 
     try:
         response = requests.post(
-            "http://backend:8000/ai_assistant",
+            "https://ai-personal-finance-agent-1600.onrender.com/ai_assistant",
             json={
                 "question": user_question,
                 "user_email": st.session_state["email"]

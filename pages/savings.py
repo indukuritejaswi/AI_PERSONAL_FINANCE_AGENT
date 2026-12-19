@@ -39,7 +39,7 @@ if save:
         }
 
         res = requests.post(
-            "http://backend:8000/AddSavings",
+            "https://ai-personal-finance-agent-1600.onrender.com/AddSavings",
             json=data
         )
 
@@ -50,7 +50,7 @@ if save:
 st.subheader("Your Savings Goals")
 
 res = requests.get(
-    f"http://backend:8000/GetSavings/{st.session_state['email']}"
+    f"https://ai-personal-finance-agent-1600.onrender.com/GetSavings/{st.session_state['email']}"
 )
 
 savings_data = res.json()
@@ -123,7 +123,7 @@ if "edit_savings_id" in st.session_state:
                 }
 
                 res = requests.put(
-                    f"http://backend:8000/UpdateSavings/{st.session_state['edit_savings_id']}",
+                    f"https://ai-personal-finance-agent-1600.onrender.com/UpdateSavings/{st.session_state['edit_savings_id']}",
                     json=data
                 )
 
@@ -148,7 +148,7 @@ if "delete_savings_id" in st.session_state:
 
         if st.button("Yes, Delete"):
             res = requests.delete(
-                f"http://backend:8000/DeleteSavings/{st.session_state['delete_savings_id']}"
+                f"https://ai-personal-finance-agent-1600.onrender.com/DeleteSavings/{st.session_state['delete_savings_id']}"
             )
 
             st.success(res.json()["message"])
